@@ -1,0 +1,15 @@
+enterprise-qe-playwright-k6-pipeline/
+├── .github/
+│   └── workflows/
+│       └── qe-pipeline.yml          # CI/CD gate running UI/API tests + k6 load check
+├── tests/
+│   ├── conftest.py                  # Pytest fixtures (browser, API context, auth state)
+│   ├── test_ui_login_checkout.py    # Playwright Python Page-Object UI test
+│   └── test_api_contract.py         # Playwright APIRequestContext schema & status validation
+├── pages/
+│   └── inventory_page.py            # Clean Page Object Model (POM)
+├── performance/
+│   └── api_load_test.js             # Grafana k6 load, spike & SLA threshold script
+├── pytest.ini                       # Pytest configuration & HTML reporting
+├── requirements.txt                 # Python dependencies
+└── README.md                        # Recruiter-ready architecture & execution guide

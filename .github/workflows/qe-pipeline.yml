@@ -1,0 +1,38 @@
+﻿name: Enterprise QE Release Gate (Playwright + k6)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  functional-and-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies & Playwright Browsers
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+      - name: Run Smoke & API Contract Suite
+        run: pytest
+      - name: Upload Pytest HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: reports/pytest_report.html
+
+  performance-sla-gate:
+    needs: functional-and-api-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Grafana k6
+        uses: grafana/setup-k6-action@v1
+      - name: Execute k6 SLA Threshold Test
+        run: k6 run performance/api_load_test.js
